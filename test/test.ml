@@ -166,3 +166,42 @@ let%expect_test "serialised_length" =
   [%expect {|
     (3:xxx3:xxx)
     12 |}]
+
+let%expect_test "to_string, to_buffer, and to_channel agree across lengths" =
+  let lengths = [ 0; 1; 9; 10; 11; 99; 100; 101; 999; 1000; 12345 ] in
+  let make_atom len =
+    Sexp.Atom
+      (String.init len (fun i -> Char.chr (Char.code 'a' + (i mod 26))))
+  in
+  let check sexp =
+    let s = Csexp.to_string sexp in
+    assert (String.length s = Csexp.serialised_length sexp);
+    (match Csexp.parse_string s with
+    | Ok parsed -> assert (parsed = sexp)
+    | Error (_, msg) -> failwith msg);
+    let buf = Buffer.create 16 in
+    Csexp.to_buffer buf sexp;
+    assert (Buffer.contents buf = s);
+    let fn, oc = Filename.open_temp_file "csexp-out" "" ~mode:[ Open_binary ] in
+    match
+      Csexp.to_channel oc sexp;
+      close_out oc;
+      let ic = open_in_bin fn in
+      let from_chan = really_input_string ic (in_channel_length ic) in
+      close_in ic;
+      assert (from_chan = s)
+    with
+    | () -> Sys.remove fn
+    | exception exn ->
+      Sys.remove fn;
+      raise exn
+  in
+  List.iter (fun len -> check (make_atom len)) lengths;
+  check
+    (Sexp.List
+       [ Sexp.List []
+       ; Sexp.List [ Sexp.Atom ""; make_atom 9; make_atom 10; make_atom 100 ]
+       ; make_atom 1000
+       ]);
+  print_endline "ok";
+  [%expect {| ok |}]
