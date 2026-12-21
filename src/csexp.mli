@@ -15,9 +15,9 @@
     of this library is parameterised by the type of S-expressions.
 
     {[
-      let rec print = function
-        | Atom str -> Printf.printf "%d:%s" (String.length s)
-        | List l -> List.iter print l
+    let rec print = function
+      | Atom str -> Printf.printf "%d:%s" (String.length s)
+      | List l -> List.iter print l
     ]} *)
 
 module type Sexp = sig
@@ -153,7 +153,7 @@ module type S = sig
         For instance, the prefix "1:x((1:y1:z)" will be represented as:
 
         {[
-          Sexp (List [ Atom "y"; Atom "z" ], Open (Sexp (Atom "x", Empty)))
+        Sexp (List [ Atom "y"; Atom "z" ], Open (Sexp (Atom "x", Empty)))
         ]}
 
         The {!Stack} module offers various primitives to open or close
@@ -220,39 +220,39 @@ module type S = sig
         For instance, to parse a string as a list of S-expressions:
 
         {[
-          module Sexp = struct
-            type t =
-              | Atom of string
-              | List of t list
-          end
+        module Sexp = struct
+          type t =
+            | Atom of string
+            | List of t list
+        end
 
-          module Csexp = Csexp.Make (Sexp)
+        module Csexp = Csexp.Make (Sexp)
 
-          let extract_atom s pos len =
-            match String.sub s pos len with
-            | exception _ ->
-              (* Turn out-of-bounds errors into [Parse_error] *)
-              raise (Parse_error premature_end_of_input)
-            | s -> s
+        let extract_atom s pos len =
+          match String.sub s pos len with
+          | exception _ ->
+            (* Turn out-of-bounds errors into [Parse_error] *)
+            raise (Parse_error premature_end_of_input)
+          | s -> s
 
-          let parse_string =
-            let open Csexp.Parser in
-            let rec loop s pos len lexer stack =
-              if pos = len then (
-                Lexer.feed_eoi lexer;
-                Stack.to_list stack)
-              else
-                match Lexer.feed lexer (String.unsafe_get s pos) with
-                | Atom atom_len ->
-                  let atom = extract_atom s (pos + 1) atom_len in
-                  loop s (pos + 1 + atom) len lexer (Stack.add_atom atom stack)
-                | (Await | Lparen | Rparen) as x ->
-                  loop s (pos + 1) len lexer (Stack.add_token x stack)
-            in
-            fun s ->
-              match loop s 0 (String.length s) (Lexer.create ()) Empty with
-              | v -> Ok v
-              | exception Parse_error msg -> Error msg
+        let parse_string =
+          let open Csexp.Parser in
+          let rec loop s pos len lexer stack =
+            if pos = len then (
+              Lexer.feed_eoi lexer;
+              Stack.to_list stack)
+            else
+              match Lexer.feed lexer (String.unsafe_get s pos) with
+              | Atom atom_len ->
+                let atom = extract_atom s (pos + 1) atom_len in
+                loop s (pos + 1 + atom) len lexer (Stack.add_atom atom stack)
+              | (Await | Lparen | Rparen) as x ->
+                loop s (pos + 1) len lexer (Stack.add_token x stack)
+          in
+          fun s ->
+            match loop s 0 (String.length s) (Lexer.create ()) Empty with
+            | v -> Ok v
+            | exception Parse_error msg -> Error msg
         ]} *)
 
     exception Parse_error of string
