@@ -15,7 +15,7 @@
 (package
  (name csexp)
  (depends
-   (ocaml (>= 4.03.0))
+   (ocaml (>= 4.11.0))
 ;  (ppx_expect :with-test)
 ; Disabled because of a dependency cycle 
 ; (see https://github.com/ocaml-opam/opam-depext/issues/121)
