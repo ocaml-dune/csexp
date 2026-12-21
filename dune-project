@@ -16,8 +16,9 @@
  (name csexp)
  (depends
    (ocaml (>= 4.11.0))
-   (ppx_expect :with-test)
-   (ocamlformat (and :with-dev-setup (= 0.30.0))))
+   ; Both tools depend on csexp, so opam must be able to install them afterwards.
+   (ppx_expect (and :with-test :post))
+   (ocamlformat (and :with-dev-setup :post (= 0.30.0))))
  (synopsis "Parsing and printing of S-expressions in Canonical form")
  (description "
 This library provides minimal support for Canonical S-expressions
