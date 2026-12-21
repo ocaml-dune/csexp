@@ -16,10 +16,7 @@
  (name csexp)
  (depends
    (ocaml (>= 4.11.0))
-;  (ppx_expect :with-test)
-; Disabled because of a dependency cycle 
-; (see https://github.com/ocaml-opam/opam-depext/issues/121)
-   )
+   (ppx_expect :with-test))
  (synopsis "Parsing and printing of S-expressions in Canonical form")
  (description "
 This library provides minimal support for Canonical S-expressions
