@@ -1,3 +1,17 @@
+# 1.6.0
+
+- Raise the minimum supported OCaml version to 4.11.0, the oldest version
+  of `ocaml-base-compiler` available in the main opam repository.
+  (#32, @Alizter)
+
+- Add `Csexp.to_string_many` to serialise multiple S-expressions into a
+  single string (#30, @rgrinberg)
+
+- Reduce allocations during serialisation in `Csexp.to_string`,
+  `Csexp.to_buffer` and `Csexp.to_channel` (#29, @rgrinberg)
+
+- Fix a typo in the parser's `[@@inline always]` annotation (#28, @rgrinberg)
+
 # 1.5.2
 
 - Fix `Csexp.serialised_length`. Previously, it would under count by 2 because
