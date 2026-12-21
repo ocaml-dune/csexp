@@ -205,3 +205,30 @@ let%expect_test "to_string, to_buffer, and to_channel agree across lengths" =
        ]);
   print_endline "ok";
   [%expect {| ok |}]
+
+let%expect_test "to_string_many" =
+  let roundtrip_many sexps =
+    let str = Csexp.to_string_many sexps in
+    assert (str = String.concat "" (List.map Csexp.to_string sexps));
+    (match Csexp.parse_string_many str with
+    | Ok parsed -> assert (parsed = sexps)
+    | Error (_, msg) -> failwith msg);
+    Printf.printf "%S\n" str
+  in
+  roundtrip_many [];
+  roundtrip_many [ Sexp.Atom "foo" ];
+  roundtrip_many
+    [ Sexp.List [ Sexp.Atom "foo" ]; Sexp.List [ Sexp.Atom "bar" ] ];
+  roundtrip_many
+    [ Sexp.Atom ""
+    ; Sexp.List []
+    ; Sexp.List [ Sexp.Atom "Hello"; Sexp.Atom "World!" ]
+    ; Sexp.Atom "0123456789"
+    ];
+  [%expect
+    {|
+    ""
+    "3:foo"
+    "(3:foo)(3:bar)"
+    "0:()(5:Hello6:World!)10:0123456789"
+    |}]

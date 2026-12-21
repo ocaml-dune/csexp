@@ -62,6 +62,10 @@ module type S = sig
       form. *)
   val to_string : sexp -> string
 
+  (** [to_string_many sexps] converts a list of S-expressions [sexps] to a
+      string in canonical form. *)
+  val to_string_many : sexp list -> string
+
   (** [to_buffer buf sexp] outputs the S-expression [sexp] converted to its
       canonical form to buffer [buf]. *)
   val to_buffer : Buffer.t -> sexp -> unit

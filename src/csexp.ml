@@ -29,6 +29,8 @@ module type S = sig
 
   val to_string : sexp -> string
 
+  val to_string_many : sexp list -> string
+
   val to_buffer : Buffer.t -> sexp -> unit
 
   val to_channel : out_channel -> sexp -> unit
@@ -354,27 +356,38 @@ module Make (Sexp : Sexp) = struct
     in
     loop sexp
 
-  let to_string =
-    let rec loop bytes pos = function
-      | Atom str ->
-        let len = String.length str in
-        let pos = write_nat_into bytes pos len in
-        Bytes.set bytes pos ':';
-        let pos = pos + 1 in
-        Bytes.blit_string str 0 bytes pos len;
-        pos + len
-      | List e ->
-        Bytes.set bytes pos '(';
-        let pos = loop_list bytes (pos + 1) e in
-        Bytes.set bytes pos ')';
-        pos + 1
-    and loop_list bytes pos = function
-      | [] -> pos
-      | sexp :: rest -> loop_list bytes (loop bytes pos sexp) rest
-    in
-    fun sexp ->
-      let bytes = Bytes.create (serialised_length sexp) in
-      let (_ : int) = loop bytes 0 sexp in
+  let rec write_sexp bytes pos = function
+    | Atom str ->
+      let len = String.length str in
+      let pos = write_nat_into bytes pos len in
+      Bytes.set bytes pos ':';
+      let pos = pos + 1 in
+      Bytes.blit_string str 0 bytes pos len;
+      pos + len
+    | List e ->
+      Bytes.set bytes pos '(';
+      let pos = write_sexps bytes (pos + 1) e in
+      Bytes.set bytes pos ')';
+      pos + 1
+
+  and write_sexps bytes pos = function
+    | [] -> pos
+    | sexp :: rest -> write_sexps bytes (write_sexp bytes pos sexp) rest
+
+  let to_string sexp =
+    let bytes = Bytes.create (serialised_length sexp) in
+    let (_ : int) = write_sexp bytes 0 sexp in
+    Bytes.unsafe_to_string bytes
+
+  let to_string_many = function
+    | [] -> ""
+    | [ sexp ] -> to_string sexp
+    | sexps ->
+      let len =
+        List.fold_left (fun acc sexp -> acc + serialised_length sexp) 0 sexps
+      in
+      let bytes = Bytes.create len in
+      let (_ : int) = write_sexps bytes 0 sexps in
       Bytes.unsafe_to_string bytes
 
   let to_channel oc sexp =
