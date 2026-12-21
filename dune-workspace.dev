@@ -1,6 +1,22 @@
-(lang dune 1.0)
+(lang dune 3.26)
 
-;; This file is used by `make all-supported-ocaml-versions`
-(context (opam (switch 4.03.0)))
-(context (opam (switch 4.04.2)))
-(context (opam (switch 4.08.1)))
+;; The project sets the lower bound. Keep both compiler packages on 4.11.
+(lock_dir
+ (path dune.lower.lock)
+ (qualifiers)
+ (constraints
+  (ocaml (< 4.12))
+  (ocaml-base-compiler (< 4.12))))
+
+(context
+ (default
+  (name lower)
+  (lock_dir dune.lower.lock)
+  (env
+   (_ (formatting disabled)))))
+
+(lock_dir
+ (qualifiers with-test with-dev-setup)
+ (constraints (ocaml (>= 5.5))))
+
+(context default)
