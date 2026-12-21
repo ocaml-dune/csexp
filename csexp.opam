@@ -31,6 +31,7 @@ bug-reports: "https://github.com/ocaml-dune/csexp/issues"
 depends: [
   "dune" {>= "3.4"}
   "ocaml" {>= "4.11.0"}
+  "ppx_expect" {with-test}
   "odoc" {with-doc}
 ]
 dev-repo: "git+https://github.com/ocaml-dune/csexp.git"
