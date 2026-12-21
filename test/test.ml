@@ -170,8 +170,7 @@ let%expect_test "serialised_length" =
 let%expect_test "to_string, to_buffer, and to_channel agree across lengths" =
   let lengths = [ 0; 1; 9; 10; 11; 99; 100; 101; 999; 1000; 12345 ] in
   let make_atom len =
-    Sexp.Atom
-      (String.init len (fun i -> Char.chr (Char.code 'a' + (i mod 26))))
+    Sexp.Atom (String.init len (fun i -> Char.chr (Char.code 'a' + (i mod 26))))
   in
   let check sexp =
     let s = Csexp.to_string sexp in
