@@ -307,24 +307,18 @@ module Make (Sexp : Sexp) = struct
     fun ic ->
       try loop ic (Lexer.create ()) Empty with Parse_error msg -> Error msg
 
+  let rec nat_digits digits x =
+    if x < 10 then digits else nat_digits (digits + 1) (x / 10)
+
   let serialised_length =
     let rec loop acc t =
       match t with
       | Atom s ->
         let len = String.length s in
-        let x = ref len in
-        let len_len = ref 1 in
-        while !x > 9 do
-          x := !x / 10;
-          incr len_len
-        done;
-        acc + !len_len + 1 + len
+        acc + nat_digits 1 len + 1 + len
       | List l -> 2 + List.fold_left loop acc l
     in
     fun t -> loop 0 t
-
-  let rec nat_digits digits x =
-    if x < 10 then digits else nat_digits (digits + 1) (x / 10)
 
   let rec fill_nat bytes pos i x =
     Bytes.set bytes i (Char.chr (Char.code '0' + (x mod 10)));
