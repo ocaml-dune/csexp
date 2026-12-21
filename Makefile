@@ -18,7 +18,8 @@ clean:
 	dune clean
 
 all-supported-ocaml-versions:
-	dune build @install @runtest --workspace dune-workspace.dev
+	dune build --workspace dune-workspace.dev --pkg enabled \
+		@install @_build/default/runtest @_build/default/fmt
 
 dune-release:
 	dune-release tag
@@ -28,4 +29,4 @@ dune-release:
 	dune-release opam pkg
 	dune-release opam submit
 
-.PHONY: default install uninstall reinstall clean test
+.PHONY: default install uninstall reinstall clean test all-supported-ocaml-versions
