@@ -16,7 +16,8 @@
  (name csexp)
  (depends
    (ocaml (>= 4.11.0))
-   (ppx_expect :with-test))
+   (ppx_expect :with-test)
+   (ocamlformat (and :with-dev-setup (= 0.30.0))))
  (synopsis "Parsing and printing of S-expressions in Canonical form")
  (description "
 This library provides minimal support for Canonical S-expressions
