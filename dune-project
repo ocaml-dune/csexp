@@ -16,8 +16,7 @@
  (name csexp)
  (depends
    (ocaml (>= 4.11.0))
-   ; Both tools depend on csexp, so opam must be able to install them afterwards.
-   (ppx_expect (and :with-test :post))
+   ; OCamlFormat depends on csexp, so opam must be able to install it afterwards.
    (ocamlformat (and :with-dev-setup :post (= 0.30.0))))
  (synopsis "Parsing and printing of S-expressions in Canonical form")
  (description "
