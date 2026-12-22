@@ -2,7 +2,9 @@
 (name csexp)
 
 (license MIT)
-(maintainers "Jeremie Dimino <jeremie@dimino.org>")
+(maintainers
+  "Jeremie Dimino <jeremie@dimino.org>"
+  "Ali Caglayan <alizter@gmail.com>")
 (authors
   "Quentin Hocquet <mefyl@gruntech.org>"
   "Jane Street Group, LLC <opensource@janestreet.com>"
